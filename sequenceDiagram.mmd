@@ -1,0 +1,32 @@
+sequenceDiagram
+
+    User->>System: 发起查询
+    System-->>User: 接收用户输入
+
+    System->>System: 数据预处理
+    System->>System: 数据分类、数据对齐、数据清洗
+    System->>System: 补充缺失信息，标记异构数据源的同种问题
+
+    System->>System: 意图理解
+    System->>System: 意图识别和实体抽取
+    System->>System: 结合上下文补充需求
+    System->>System: 情绪分析（可选）
+
+    System->>System: 知识检索与重排
+    System->>System: 问题转化为向量
+    System->>System: 检索召回，置信度分定向和多路召回
+    System->>System: 多次重排，rerank模型和业务规则排序
+
+    System->>System: 大模型生成与审核
+    System->>System: 根据重排后的知识块生成多个答案
+    System->>System: 人工审核，选择回答、修改或手动编写
+    System-->>User: 输出优化文本
+
+    User->>System: 提供反馈
+    System->>System: 反馈与迭代优化
+    System->>System: 收集反馈数据，定向优化、定期验证/更新、标签反馈
+
+    System->>System: 回收流程（评价机制）
+    System->>System: 基于召回结果评估
+    System->>System: 基于回答结果评估
+    System->>System: RAG回收

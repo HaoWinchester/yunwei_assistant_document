@@ -1,0 +1,70 @@
+classDiagram
+    class Document {
+        +doc_id: ID
+        +source: String
+        +created_at: DateTime
+        +version: String
+        +tags: List<String>
+    }
+    class Chunk {
+        +chunk_id: ID
+        +doc_id: ID
+        +text: Text
+        +start_end_position: Tuple
+        +hash: String
+    }
+    class Embedding {
+        +embedding_id: ID
+        +chunk_id: ID
+        +vector: Vector
+        +model: String
+        +dimension: Integer
+        +version: String
+    }
+    class KnowledgeNode {
+        +node_id: ID
+        +type: String
+        +title: String
+        +summary: Text
+        +citation_chunks: List<Chunk>
+    }
+    class Relation {
+        +src_node: ID
+        +dst_node: ID
+        +type: String
+        +confidence: Float
+    }
+    class UserSession {
+        +user_id: ID
+        +session_id: ID
+        +role: String
+        +history_sessions: List<Session>
+    }
+    class QueryLog {
+        +query_id: ID
+        +user_id: ID
+        +intent: String
+        +entities: List<Entity>
+        +latency: Duration
+        +result_references: List<Reference>
+    }
+    class AuditRecord {
+        +audit_id: ID
+        +operator: String
+        +decision: String
+        +comments: Text
+    }
+    class Feedback {
+        +feedback_id: ID
+        +query_id: ID
+        +score: Integer
+        +comment: Text
+    }
+
+    Document "1" -- "0..*" Chunk : 包含
+    Chunk "1" -- "1" Embedding : 关联
+    KnowledgeNode "1" -- "0..*" Relation : 源节点
+    Relation "1" -- "1" KnowledgeNode : 目标节点
+    UserSession "1" -- "0..*" QueryLog : 发起
+    QueryLog "1" -- "0..*" Feedback : 收集
+    QueryLog "1" -- "*" AuditRecord : 审计

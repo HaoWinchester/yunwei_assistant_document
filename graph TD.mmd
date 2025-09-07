@@ -1,0 +1,62 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'fontSize': '14px' }}}%%
+graph LR
+
+%% ========== 样式定义 ==========
+classDef access fill:#4CAF50,stroke:#388E3C,color:white,stroke-width:2px
+classDef app fill:#2196F3,stroke:#1976D2,color:white,stroke-width:2px
+classDef data fill:#FF9800,stroke:#F57C00,color:white,stroke-width:2px
+classDef infra fill:#9C27B0,stroke:#7B1FA2,color:white,stroke-width:2px
+
+%% ========== 接入层 ==========
+subgraph 接入层
+    direction TB
+    A1[Web / UI]:::access
+    A2[IM Bot]:::access
+    A3[API Gateway]:::access
+end
+
+%% ========== 应用层 ==========
+subgraph 应用层
+    direction TB
+    B1[意图理解]:::app
+    B2[检索+Rerank]:::app
+    B3[生成+审核]:::app
+    B4[反馈闭环]:::app
+end
+
+%% ========== 数据层 ==========
+subgraph 数据层
+    direction TB
+    C1[向量DB]:::data
+    C2[图DB+ES]:::data
+    C3[对象存储]:::data
+end
+
+%% ========== 基础设施 ==========
+subgraph 基础设施
+    direction TB
+    D1[认证/日志]:::infra
+    D2[监控/CI/CD]:::infra
+    D3[K8s集群]:::infra
+end
+
+%% ========== 横向主流程 ==========
+A3 --> B1
+B1 --> B2
+B2 --> B3
+B3 -->|输出| A1 & A2
+B4 -->|优化| B1 & B2 & B3
+
+%% ========== 数据依赖 ==========
+B1 & B2 & B3 --> C1 & C2 & C3
+
+%% ========== 基础设施支撑（虚线） ==========
+D1 -.-> A3 & B1 & B3
+D2 -.-> B1 & B2 & B3 & B4
+D3 -.-> 所有服务
+
+%% ========== 说明注释 ==========
+note[所有服务容器化部署于K8s<br>API网关统一入口<br>反馈驱动模型/知识迭代]
+class note note
+note -.-> D3
+note -.-> B4
